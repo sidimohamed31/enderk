@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from uuid import uuid4
 
 from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text
@@ -11,6 +11,10 @@ from .db import Base
 
 def uuid_str() -> str:
     return str(uuid4())
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 class Project(Base):
@@ -32,8 +36,8 @@ class Project(Base):
     impact_fr: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
     impact_en: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
     project_date: Mapped[date] = mapped_column(Date, nullable=False, default=date.today)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
     media: Mapped[list["ProjectMedia"]] = relationship(
         back_populates="project",
@@ -55,7 +59,7 @@ class ProjectMedia(Base):
     mime_type: Mapped[str | None] = mapped_column(String(255), nullable=True)
     size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     project: Mapped["Project"] = relationship(back_populates="media")
 
@@ -77,8 +81,8 @@ class NewsArticle(Base):
     category_fr: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
     category_en: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
     published_at: Mapped[date] = mapped_column(Date, nullable=False, default=date.today)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
     media: Mapped[list["NewsMedia"]] = relationship(
         back_populates="article",
@@ -100,7 +104,7 @@ class NewsMedia(Base):
     mime_type: Mapped[str | None] = mapped_column(String(255), nullable=True)
     size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     article: Mapped["NewsArticle"] = relationship(back_populates="media")
 
@@ -116,5 +120,5 @@ class VolunteerApplication(Base):
     interest: Mapped[str] = mapped_column(String(255), nullable=False)
     experience: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
-    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 

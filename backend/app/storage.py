@@ -17,6 +17,14 @@ from .config import get_settings
 settings = get_settings()
 
 
+class StorageError(Exception):
+    """Raised when media cannot be stored."""
+
+
+class StorageNotConfigured(StorageError):
+    """Raised when Cloudinary credentials are missing."""
+
+
 @dataclass
 class StoredMedia:
     url: str
@@ -29,11 +37,21 @@ class StoredMedia:
 _cloudinary_configured = False
 
 
+def cloudinary_ready() -> bool:
+    return settings.cloudinary_configured
+
+
 def init_cloudinary() -> None:
     global _cloudinary_configured
 
     if _cloudinary_configured:
         return
+
+    if not settings.cloudinary_configured:
+        raise StorageNotConfigured(
+            "Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, "
+            "CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET."
+        )
 
     cloudinary.config(
         cloud_name=settings.cloudinary_cloud_name,
@@ -96,14 +114,22 @@ def _upload_via_tempfile(file_obj: BinaryIO, *, kind: str, filename: str | None,
                 public_id=public_id,
                 overwrite=False,
             )
+    except StorageError:
+        raise
+    except Exception as exc:
+        raise StorageError(f"Cloudinary upload failed: {exc}") from exc
     finally:
         try:
             os.unlink(temp_path)
         except OSError:
             pass
 
+    url = result.get("secure_url") or result.get("url") or ""
+    if not url:
+        raise StorageError("Cloudinary upload succeeded but returned no URL.")
+
     return StoredMedia(
-        url=result.get("secure_url", ""),
+        url=url,
         storage_path=result.get("public_id", f"{folder}/{public_id}"),
         original_filename=filename,
         mime_type=mime_type,
@@ -117,6 +143,9 @@ def upload_to_cloudinary(file_obj: BinaryIO, *, kind: str, filename: str | None,
 
 def delete_from_cloudinary(storage_path: str | None, kind: str | None = None) -> None:
     if not storage_path:
+        return
+
+    if not settings.cloudinary_configured:
         return
 
     init_cloudinary()

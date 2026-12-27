@@ -7,6 +7,7 @@ import logoImg from '../assets/logo.png';
 import { createProject, deleteProject, fetchProjects, updateProject } from '../lib/projectsApi';
 import { createNews, deleteNews, fetchNews, updateNews } from '../lib/newsApi';
 import { fetchVolunteers, markVolunteerContacted, deleteVolunteer as deleteVolunteerApi } from '../lib/volunteerApi';
+import { buildApiUrl } from '../lib/apiBase';
 import { getRegionLabel, mouqataasData, regionPins } from '../data/projectsData';
 
 // ── Empty forms ───────────────────────────────────────────────────────────────
@@ -728,11 +729,7 @@ export default function MapAdmin() {
     setRetranslating(true);
     setRetranslateNotice('');
     try {
-      const API_BASE = import.meta.env.VITE_API_BASE_URL ||
-        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-          ? 'http://localhost:8000'
-          : 'https://enderk.onrender.com');
-      const res = await fetch(`${API_BASE}/admin/retranslate`, { method: 'POST' });
+      const res = await fetch(buildApiUrl('/admin/retranslate'), { method: 'POST' });
       const data = await res.json();
       setRetranslateNotice(ui.retranslated(data.untranslated_projects ?? 0, data.untranslated_news ?? 0));
     } catch {

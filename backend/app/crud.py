@@ -108,6 +108,8 @@ def _persist_media(
         sort_index += 1
 
     for image_file in image_files:
+        if not image_file or not image_file.filename:
+            continue
         stored = upload_to_cloudinary(
             image_file.file,
             kind="image",
@@ -128,7 +130,7 @@ def _persist_media(
         db.add(media)
         sort_index += 1
 
-    if video_file is not None:
+    if video_file is not None and video_file.filename:
         stored = upload_to_cloudinary(
             video_file.file,
             kind="video",
@@ -347,6 +349,8 @@ def _persist_news_media(
         sort_index += 1
 
     for image_file in image_files:
+        if not image_file or not image_file.filename:
+            continue
         stored = upload_to_cloudinary(
             image_file.file,
             kind="image",
@@ -367,7 +371,7 @@ def _persist_news_media(
         db.add(media)
         sort_index += 1
 
-    if video_file is not None:
+    if video_file is not None and video_file.filename:
         stored = upload_to_cloudinary(
             video_file.file,
             kind="video",
