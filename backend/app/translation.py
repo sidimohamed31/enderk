@@ -37,6 +37,13 @@ def _call_google(text: str, source: str, target: str) -> str:
 def _call_mymemory(text: str, source: str, target: str) -> str:
     """MyMemory fallback — needs TRANSLATION_EMAIL env var for decent quota."""
     email = os.environ.get("TRANSLATION_EMAIL", "")
+    if not email:
+        try:
+            from .config import get_settings
+
+            email = get_settings().translation_email
+        except Exception:
+            email = ""
     params: dict = {"q": text, "langpair": f"{source}|{target}"}
     if email:
         params["de"] = email

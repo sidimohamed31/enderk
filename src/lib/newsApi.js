@@ -1,15 +1,5 @@
 import { burstCache, peekCache, writeCache } from './apiCache';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    ? 'http://localhost:8000'
-    : 'https://enderk.onrender.com').replace(/\/+$/, '');
-
-function buildApiUrl(path) {
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  return `${API_BASE_URL}${normalizedPath}`;
-}
+import { buildApiUrl } from './apiBase';
 
 async function request(path, options = {}) {
   const response = await fetch(buildApiUrl(path), {

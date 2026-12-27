@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import re
+from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from .config import get_settings
@@ -28,11 +30,19 @@ from .crud import (
     update_volunteer_status,
 )
 from .schemas import StatusUpdate
-from .db import SessionLocal, get_db, init_db
+from .db import SessionLocal, get_db, init_db, ping_db
+from .storage import StorageError, StorageNotConfigured, cloudinary_ready
 
 settings = get_settings()
 
-app = FastAPI(title="ENDERK Projects API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(title="ENDERK Projects API", version="1.0.0", lifespan=lifespan)
 project_router = APIRouter()
 
 
@@ -60,14 +70,37 @@ app.add_middleware(
 app.add_middleware(CollapseRepeatedSlashesMiddleware)
 
 
-@app.on_event("startup")
-def on_startup() -> None:
-    init_db()
+@app.exception_handler(StorageNotConfigured)
+async def storage_not_configured_handler(_request: Request, exc: StorageNotConfigured):
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+
+@app.exception_handler(StorageError)
+async def storage_error_handler(_request: Request, exc: StorageError):
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
+
+
+def _present_uploads(files: list[UploadFile] | None) -> list[UploadFile]:
+    return [item for item in (files or []) if item is not None and item.filename]
+
+
+def _present_file(upload: UploadFile | None) -> UploadFile | None:
+    if upload is None or not upload.filename:
+        return None
+    return upload
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    database_ok = ping_db()
+    payload = {
+        "status": "ok" if database_ok else "degraded",
+        "database": database_ok,
+        "cloudinary": cloudinary_ready(),
+    }
+    if not database_ok:
+        return JSONResponse(status_code=503, content=payload)
+    return payload
 
 
 @app.get("/")
@@ -124,8 +157,8 @@ def create_project_endpoint(
         impact=impact,
         project_date=project_date,
         existing_media_json=existing_media_json,
-        image_files=image_files or [],
-        video_file=video_file,
+        image_files=_present_uploads(image_files),
+        video_file=_present_file(video_file),
         image_urls=image_urls,
         video_url=video_url.strip() if video_url else None,
     )
@@ -177,8 +210,8 @@ def update_project_endpoint(
         impact=impact,
         project_date=project_date,
         existing_media_json=existing_media_json,
-        image_files=image_files or [],
-        video_file=video_file,
+        image_files=_present_uploads(image_files),
+        video_file=_present_file(video_file),
         image_urls=image_urls,
         video_url=video_url.strip() if video_url else None,
     )
@@ -292,8 +325,8 @@ def create_news_endpoint(
         category=category,
         published_at=published_at,
         existing_media_json=existing_media_json,
-        image_files=image_files or [],
-        video_file=video_file,
+        image_files=_present_uploads(image_files),
+        video_file=_present_file(video_file),
     )
     background_tasks.add_task(_bg_translate_news, SessionLocal, result.id)
     return result
@@ -325,8 +358,8 @@ def update_news_endpoint(
         category=category,
         published_at=published_at,
         existing_media_json=existing_media_json,
-        image_files=image_files or [],
-        video_file=video_file,
+        image_files=_present_uploads(image_files),
+        video_file=_present_file(video_file),
     )
     background_tasks.add_task(_bg_translate_news, SessionLocal, result.id)
     return result

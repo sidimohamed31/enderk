@@ -13,6 +13,19 @@ dist-ssr
 *.local
 .env
 .env.*
+!.env.example
+!**/.env.example
+
+# Local databases and Python artifacts
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+backend/.venv/
 
 # Editor directories and files
 .vscode/*
