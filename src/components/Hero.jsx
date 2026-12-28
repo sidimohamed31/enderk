@@ -124,7 +124,7 @@ export default function Hero({ t, lang }) {
               fontWeight: 800,
               marginBottom: '20px',
               textShadow: '0 4px 12px rgba(0,0,0,0.5)',
-              fontFamily: lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-latin)'
+              fontFamily: 'var(--font-display)'
             }}
           >
             {t.hero.slides[currentSlide].title}

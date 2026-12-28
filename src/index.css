@@ -2,7 +2,36 @@
    ENDERK NGO — Premium Light Mode Design System
    ===================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+/* Self-hosted Thmanyah family. Only Regular files were supplied, so the
+   browser synthesizes heavier weights. Faux bold stayed readable in Arabic
+   and French UI samples, so weights are left to the browser rather than
+   flattening every heading and button to Regular. */
+@font-face {
+  font-family: 'thmanyah sans';
+  src: url('/fonts/thmanyah-sans/thmanyah-sans-Regular.woff2') format('woff2'),
+       url('/fonts/thmanyah-sans/thmanyah-sans-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'thmanyah serif display';
+  src: url('/fonts/thmanyah-serif-display/thmanyah-serif-display-Regular.woff2') format('woff2'),
+       url('/fonts/thmanyah-serif-display/thmanyah-serif-display-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'thmanyah serif text';
+  src: url('/fonts/thmanyah-serif-text/thmanyah-serif-text-Regular.woff2') format('woff2'),
+       url('/fonts/thmanyah-serif-text/thmanyah-serif-text-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* ── Brand Palette ─────────────────────────────── */
@@ -44,8 +73,12 @@
   --glass-border:     rgba(16, 185, 129, 0.12);
 
   /* ── Typography ─────────────────────────────────── */
-  --font-arabic: 'Cairo', sans-serif;
-  --font-latin:  'Outfit', sans-serif;
+  --font-sans:        'thmanyah sans', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-display:     'thmanyah serif display', 'thmanyah sans', 'Noto Naskh Arabic', 'Times New Roman', serif;
+  --font-serif-text:  'thmanyah serif text', 'thmanyah sans', 'Noto Naskh Arabic', Georgia, serif;
+  /* Aliases kept so any remaining var(--font-arabic) / var(--font-latin) still resolve. */
+  --font-arabic:      var(--font-sans);
+  --font-latin:       var(--font-sans);
 
   /* ── Effects ────────────────────────────────────── */
   --transition-smooth:  all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -71,14 +104,22 @@ html {
 body {
   background-color: var(--bg-app);
   color: var(--text-primary);
-  font-family: var(--font-arabic);
+  font-family: var(--font-sans);
   line-height: 1.65;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-[dir="rtl"] body { font-family: var(--font-arabic); }
-[dir="ltr"] body { font-family: var(--font-latin); }
+[dir="rtl"] body,
+[dir="ltr"] body { font-family: var(--font-sans); }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+.reading-text {
+  font-family: var(--font-serif-text);
+}
 
 a {
   color: inherit;

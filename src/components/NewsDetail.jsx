@@ -239,7 +239,7 @@ export default function NewsDetail({ t, lang }) {
 
         {/* Excerpt — styled as pull quote */}
         {article.excerpt && (
-          <p style={{
+          <p className="reading-text" style={{
             fontSize: '1.08rem', color: 'var(--text-secondary)', lineHeight: 1.82,
             margin: '0 0 36px', fontStyle: 'italic',
             borderInlineStart: `4px solid ${p.border}`,
@@ -254,7 +254,7 @@ export default function NewsDetail({ t, lang }) {
 
         {/* Body text */}
         {article.body && (
-          <div style={{
+          <div className="reading-text" style={{
             fontSize: '1rem', lineHeight: 2, color: 'var(--text-primary)',
             whiteSpace: 'pre-wrap',
           }}>

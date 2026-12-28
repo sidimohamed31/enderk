@@ -559,7 +559,13 @@ export default function MapAdmin() {
     } catch {}
   };
 
-  const downloadVolunteerCard = (vol) => {
+  const downloadVolunteerCard = async (vol) => {
+    try {
+      await document.fonts.load('22px "thmanyah sans"');
+      await document.fonts.load('bold 22px "thmanyah sans"');
+    } catch {
+      // Fall back to the family stack below if the webfont is unavailable.
+    }
     const W = 520, H = 330, S = 2;
     const canvas = document.createElement('canvas');
     canvas.width = W * S;
@@ -609,10 +615,10 @@ export default function MapAdmin() {
 
       // Org name
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 15px sans-serif';
+      ctx.font = 'bold 15px "thmanyah sans", sans-serif';
       ctx.fillText('ENDERK', 66, 46);
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "thmanyah sans", sans-serif';
       ctx.fillText('ENVIRONMENTAL NGO', 66, 60);
 
       // Status badge
@@ -628,7 +634,7 @@ export default function MapAdmin() {
       rRect(badgeX, 31, badgeW, badgeH, 8);
       ctx.stroke();
       ctx.fillStyle = badgeColor;
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "thmanyah sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(badgeLabel, badgeX + badgeW / 2, 47);
       ctx.textAlign = 'left';
@@ -649,24 +655,24 @@ export default function MapAdmin() {
       // Initials
       const initials = vol.name.trim().split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
       ctx.fillStyle = '#16a085';
-      ctx.font = 'bold 22px sans-serif';
+      ctx.font = 'bold 22px "thmanyah sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(initials, 64, 142);
       ctx.textAlign = 'left';
 
       // Name
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 22px sans-serif';
+      ctx.font = 'bold 22px "thmanyah sans", sans-serif';
       ctx.fillText(vol.name, 116, 130);
 
       // Interest
       ctx.fillStyle = '#16a085';
-      ctx.font = '13px sans-serif';
+      ctx.font = '13px "thmanyah sans", sans-serif';
       ctx.fillText(vol.interest, 116, 152);
 
       // Email (small)
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "thmanyah sans", sans-serif';
       ctx.fillText(vol.email, 116, 170);
 
       // Footer divider
@@ -677,7 +683,7 @@ export default function MapAdmin() {
       // Volunteer ID
       const phoneDigits = (vol.phone || '0000').replace(/\D/g, '').slice(-4);
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.font = '8px sans-serif';
+      ctx.font = '8px "thmanyah sans", sans-serif';
       ctx.fillText('VOLUNTEER ID', 30, 222);
       ctx.fillStyle = '#e0e0e0';
       ctx.font = 'bold 14px monospace';
@@ -685,23 +691,23 @@ export default function MapAdmin() {
 
       // Location
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.font = '8px sans-serif';
+      ctx.font = '8px "thmanyah sans", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText('LOCATION', W - 30, 222);
       ctx.fillStyle = '#e0e0e0';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "thmanyah sans", sans-serif';
       ctx.fillText(vol.region || 'Mauritania', W - 30, 242);
       ctx.textAlign = 'left';
 
       // Submitted date
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.font = '8px sans-serif';
+      ctx.font = '8px "thmanyah sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`Submitted: ${new Date(vol.submittedAt).toLocaleDateString()}`, W / 2, 270);
 
       // Website
       ctx.fillStyle = 'rgba(22,160,133,0.7)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "thmanyah sans", sans-serif';
       ctx.fillText('www.enderek.org', W / 2, 290);
 
       // Trigger download

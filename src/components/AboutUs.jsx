@@ -45,7 +45,7 @@ export default function AboutUs({ t, lang }) {
           marginBottom: '50px',
           borderRadius: '24px'
         }}>
-          <p style={{
+          <p className="reading-text" style={{
             fontSize: '1.15rem',
             color: 'var(--text-primary)',
             marginBottom: '20px',
@@ -54,7 +54,7 @@ export default function AboutUs({ t, lang }) {
           }}>
             {t.about.text1}
           </p>
-          <p style={{
+          <p className="reading-text" style={{
             fontSize: '1.1rem',
             color: 'var(--text-secondary)',
             lineHeight: 1.8
