@@ -3,7 +3,7 @@ import {
   ArrowLeft, Calendar, Eye, FileImage, Globe,
   Newspaper, PencilLine, Plus, Save, Trash2, Video, Users, MessageCircle, CheckCircle, Clock, Download,
 } from 'lucide-react';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/logo-256.png';
 import { createProject, deleteProject, fetchProjects, updateProject } from '../lib/projectsApi';
 import { createNews, deleteNews, fetchNews, updateNews } from '../lib/newsApi';
 import { fetchVolunteers, markVolunteerContacted, deleteVolunteer as deleteVolunteerApi } from '../lib/volunteerApi';
@@ -549,14 +549,18 @@ export default function MapAdmin() {
     try {
       const updated = await markVolunteerContacted(volunteerId);
       setVolunteers((prev) => prev.map((v) => (v.id === volunteerId ? updated : v)));
-    } catch {}
+    } catch {
+      // Keep the current list if the status update fails.
+    }
   };
 
   const handleDeleteVolunteer = async (volunteerId) => {
     try {
       await deleteVolunteerApi(volunteerId);
       setVolunteers((prev) => prev.filter((v) => v.id !== volunteerId));
-    } catch {}
+    } catch {
+      // Keep the current list if deletion fails.
+    }
   };
 
   const downloadVolunteerCard = async (vol) => {
@@ -753,11 +757,7 @@ export default function MapAdmin() {
   const newsSelectedImagesLabel = newsImageFiles.length > 0 ? `${ui.selectedImage}: ${newsImageFiles.length}` : '';
 
   return (
-    <main style={{
-      minHeight: '100vh',
-      background: 'radial-gradient(circle at top left, rgba(16,185,129,0.18), transparent 35%), linear-gradient(180deg, #f8fafb 0%, #eef8f5 100%)',
-      padding: '32px 0 48px',
-    }}>
+    <main className="admin-page">
       <div className="container">
 
         {/* Header */}

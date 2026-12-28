@@ -1,26 +1,19 @@
 import { useState } from 'react';
 import { ShieldAlert, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
+import PageHeader from './PageHeader';
 
 export default function DonatePortal({ t, lang }) {
-  const [donateType, setDonateType] = useState('one_time'); // 'one_time' or 'monthly'
+  const [donateType, setDonateType] = useState('one_time');
   const [selectedAmount, setSelectedAmount] = useState(500);
   const [customAmount, setCustomAmount] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('bankily'); // 'bankily', 'masrivi', 'card'
+  const [paymentMethod, setPaymentMethod] = useState('bankily');
   const [phoneNum, setPhoneNum] = useState('');
   const [cardDetails, setCardDetails] = useState({ name: '', number: '', expiry: '', cvc: '' });
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const donationAmounts = [100, 200, 500, 1000, 2000];
-
-  const getAmount = () => {
-    return customAmount ? parseFloat(customAmount) || 0 : selectedAmount;
-  };
-
-  // 100 MRU is:
-  // - 1 tree planted
-  // - 50 liters of clean water secured
-  // - 5 square meters of beaches cleaned
+  const getAmount = () => (customAmount ? parseFloat(customAmount) || 0 : selectedAmount);
   const amount = getAmount();
   const treesPlanted = Math.floor(amount / 100);
   const waterSecured = Math.floor(amount * 0.5);
@@ -29,7 +22,6 @@ export default function DonatePortal({ t, lang }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (amount <= 0) return;
-
     setIsSubmitting(true);
     setTimeout(() => {
       setIsSubmitting(false);
@@ -38,418 +30,138 @@ export default function DonatePortal({ t, lang }) {
   };
 
   return (
-    <section 
-      id="donate" 
-      style={{
-        padding: '100px 0',
-        background: 'linear-gradient(to bottom, var(--bg-app), rgba(41, 128, 185, 0.03))',
-        position: 'relative'
-      }}
-    >
+    <section id="donate" className="page-section">
       <div className="container">
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-          <h2 style={{
-            fontSize: 'clamp(2rem, 4vw, 2.75rem)',
-            fontWeight: 800,
-            marginBottom: '16px',
-            background: 'linear-gradient(135deg, var(--text-primary), var(--emerald-500))',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            display: 'inline-block'
-          }}>
-            {t.donate.title}
-          </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', maxWidth: '650px', margin: '8px auto 0 auto' }}>
-            {t.donate.subtitle}
-          </p>
-          <div style={{ width: '80px', height: '4px', background: 'var(--emerald-500)', margin: '16px auto 0 auto', borderRadius: '2px' }} />
-        </div>
+        <PageHeader title={t.donate.title} subtitle={t.donate.subtitle} />
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '40px',
-          alignItems: 'start'
-        }}>
-          {/* DONATION WIZARD FORM */}
-          <div className="glass-panel" style={{ padding: '36px', borderRadius: '24px' }}>
+        <div className="split-form">
+          <div className="card form-card">
             {!isSuccess ? (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                {/* Monthly or One Time toggles */}
-                <div style={{
-                  display: 'flex',
-                  background: 'rgba(16, 185, 129, 0.06)',
-                  padding: '4px',
-                  borderRadius: '14px',
-                  border: '1.5px solid rgba(16,185,129,0.15)'
-                }}>
-                  <button
-                    type="button"
-                    onClick={() => setDonateType('one_time')}
-                    style={{
-                      flex: 1,
-                      padding: '12px',
-                      borderRadius: '8px',
-                      border: 'none',
-                      background: donateType === 'one_time' ? 'var(--emerald-500)' : 'transparent',
-                      color: donateType === 'one_time' ? 'white' : 'var(--emerald-700)',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      transition: 'var(--transition-smooth)'
-                    }}
-                  >
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div className="segmented" role="group" aria-label={t.donate.title}>
+                  <button type="button" className={donateType === 'one_time' ? 'is-active' : ''} onClick={() => setDonateType('one_time')}>
                     {t.donate.one_time}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setDonateType('monthly')}
-                    style={{
-                      flex: 1,
-                      padding: '12px',
-                      borderRadius: '8px',
-                      border: 'none',
-                      background: donateType === 'monthly' ? 'var(--emerald-500)' : 'transparent',
-                      color: donateType === 'monthly' ? 'white' : 'var(--emerald-700)',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                      transition: 'var(--transition-smooth)'
-                    }}
-                  >
+                  <button type="button" className={donateType === 'monthly' ? 'is-active' : ''} onClick={() => setDonateType('monthly')}>
                     {t.donate.monthly}
                   </button>
                 </div>
 
-                {/* Grid of Amounts */}
-                <div className="form-group">
+                <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">{t.donate.amount_label}</label>
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(70px, 1fr))',
-                    gap: '10px',
-                    marginBottom: '14px'
-                  }}>
-                    {donationAmounts.map(amt => (
+                  <div className="amount-grid">
+                    {donationAmounts.map((amt) => (
                       <button
                         key={amt}
                         type="button"
-                        onClick={() => {
-                          setSelectedAmount(amt);
-                          setCustomAmount('');
-                        }}
-                        style={{
-                          background: selectedAmount === amt && !customAmount ? 'rgba(16, 185, 129, 0.12)' : '#f8fafb',
-                          color: selectedAmount === amt && !customAmount ? 'var(--emerald-600)' : 'var(--text-primary)',
-                          border: '1.5px solid',
-                          borderColor: selectedAmount === amt && !customAmount ? 'var(--emerald-500)' : 'var(--border-strong)',
-                          padding: '12px 6px',
-                          borderRadius: '10px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          fontSize: '0.95rem',
-                          transition: 'var(--transition-smooth)'
-                        }}
+                        className={`amount-btn${selectedAmount === amt && !customAmount ? ' is-active' : ''}`}
+                        onClick={() => { setSelectedAmount(amt); setCustomAmount(''); }}
                       >
                         {amt}
                       </button>
                     ))}
                   </div>
-
-                  {/* Custom Amount */}
+                  <label className="form-label" htmlFor="donate-custom">{t.donate.custom_amount}</label>
                   <input
+                    id="donate-custom"
                     type="number"
+                    min="1"
                     className="form-control"
                     placeholder={t.donate.custom_amount}
                     value={customAmount}
-                    onChange={e => {
-                      setCustomAmount(e.target.value);
-                      setSelectedAmount(0);
-                    }}
+                    onChange={(e) => { setCustomAmount(e.target.value); setSelectedAmount(0); }}
                   />
                 </div>
 
-                {/* Payment Methods */}
-                <div className="form-group">
-                  <label className="form-label">{t.donate.method_label}</label>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {/* Bankily */}
-                    <label style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      padding: '14px',
-                      borderRadius: '10px',
-                      border: '1px solid',
-                      borderColor: paymentMethod === 'bankily' ? 'var(--emerald-500)' : 'var(--border-color)',
-                      background: paymentMethod === 'bankily' ? 'rgba(22, 160, 133, 0.05)' : 'rgba(255,255,255,0.01)',
-                      cursor: 'pointer'
-                    }}>
-                      <input 
-                        type="radio" 
-                        name="payment" 
-                        checked={paymentMethod === 'bankily'} 
-                        onChange={() => setPaymentMethod('bankily')}
-                        style={{ accentColor: 'var(--emerald-500)' }}
-                      />
-                      <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{t.donate.methods.bankily}</span>
-                    </label>
-
-                    {/* Masrivi */}
-                    <label style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      padding: '14px',
-                      borderRadius: '10px',
-                      border: '1px solid',
-                      borderColor: paymentMethod === 'masrivi' ? 'var(--emerald-500)' : 'var(--border-color)',
-                      background: paymentMethod === 'masrivi' ? 'rgba(22, 160, 133, 0.05)' : 'rgba(255,255,255,0.01)',
-                      cursor: 'pointer'
-                    }}>
-                      <input 
-                        type="radio" 
-                        name="payment" 
-                        checked={paymentMethod === 'masrivi'} 
-                        onChange={() => setPaymentMethod('masrivi')}
-                        style={{ accentColor: 'var(--emerald-500)' }}
-                      />
-                      <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{t.donate.methods.masrivi}</span>
-                    </label>
-
-                    {/* Credit Card */}
-                    <label style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      padding: '14px',
-                      borderRadius: '10px',
-                      border: '1px solid',
-                      borderColor: paymentMethod === 'card' ? 'var(--emerald-500)' : 'var(--border-color)',
-                      background: paymentMethod === 'card' ? 'rgba(22, 160, 133, 0.05)' : 'rgba(255,255,255,0.01)',
-                      cursor: 'pointer'
-                    }}>
-                      <input 
-                        type="radio" 
-                        name="payment" 
-                        checked={paymentMethod === 'card'} 
-                        onChange={() => setPaymentMethod('card')}
-                        style={{ accentColor: 'var(--emerald-500)' }}
-                      />
-                      <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{t.donate.methods.card}</span>
-                    </label>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <span className="form-label">{t.donate.method_label}</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {[
+                      ['bankily', t.donate.methods.bankily],
+                      ['masrivi', t.donate.methods.masrivi],
+                      ['card', t.donate.methods.card],
+                    ].map(([id, label]) => (
+                      <label key={id} className={`pay-option${paymentMethod === id ? ' is-active' : ''}`}>
+                        <input
+                          type="radio"
+                          name="payment"
+                          checked={paymentMethod === id}
+                          onChange={() => setPaymentMethod(id)}
+                        />
+                        <span style={{ fontWeight: 700 }}>{label}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
 
-                {/* Sub-inputs based on payment type */}
                 {paymentMethod === 'card' ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder={t.donate.card_name}
-                        value={cardDetails.name}
-                        onChange={e => setCardDetails({...cardDetails, name: e.target.value})}
-                      />
-                    </div>
-                    <div>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder={t.donate.card_num}
-                        value={cardDetails.number}
-                        onChange={e => setCardDetails({...cardDetails, number: e.target.value})}
-                      />
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder={t.donate.card_expiry}
-                        value={cardDetails.expiry}
-                        onChange={e => setCardDetails({...cardDetails, expiry: e.target.value})}
-                      />
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder={t.donate.card_cvc}
-                        value={cardDetails.cvc}
-                        onChange={e => setCardDetails({...cardDetails, cvc: e.target.value})}
-                      />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <input className="form-control" placeholder={t.donate.card_name} autoComplete="cc-name" value={cardDetails.name} onChange={(e) => setCardDetails({ ...cardDetails, name: e.target.value })} />
+                    <input className="form-control" placeholder={t.donate.card_num} autoComplete="cc-number" value={cardDetails.number} onChange={(e) => setCardDetails({ ...cardDetails, number: e.target.value })} />
+                    <div className="dual">
+                      <input className="form-control" placeholder={t.donate.card_expiry} autoComplete="cc-exp" value={cardDetails.expiry} onChange={(e) => setCardDetails({ ...cardDetails, expiry: e.target.value })} />
+                      <input className="form-control" placeholder={t.donate.card_cvc} autoComplete="cc-csc" value={cardDetails.cvc} onChange={(e) => setCardDetails({ ...cardDetails, cvc: e.target.value })} />
                     </div>
                   </div>
                 ) : (
-                  <div className="form-group animate-fade-in">
-                    <label className="form-label">
-                      {lang === 'ar' ? 'رقم الهاتف المرتبط بالخدمة (أوقية)' : 'Mobile number linked to account'}
-                    </label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" htmlFor="donate-phone">{t.form_ui.phoneLinked}</label>
+                    <input
+                      id="donate-phone"
+                      type="tel"
+                      className="form-control"
                       placeholder="+222 XXXXXXXX"
                       value={phoneNum}
-                      onChange={e => setPhoneNum(e.target.value)}
+                      onChange={(e) => setPhoneNum(e.target.value)}
                     />
                   </div>
                 )}
 
-                <button 
-                  type="submit" 
-                  className="btn-primary" 
-                  disabled={isSubmitting || amount <= 0}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    fontSize: '1rem',
-                    padding: '14px'
-                  }}
-                >
-                  <span>{isSubmitting ? (lang === 'ar' ? 'جاري معالجة الدفع...' : 'Processing Payment...') : t.donate.submit}</span>
-                  <ArrowRight size={16} />
+                <button type="submit" className="btn-primary btn-block" disabled={isSubmitting || amount <= 0}>
+                  {isSubmitting ? t.form_ui.processing : t.donate.submit}
+                  <ArrowRight size={16} style={{ transform: lang === 'ar' ? 'scaleX(-1)' : 'none' }} />
                 </button>
               </form>
             ) : (
-              <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <div style={{
-                  width: '64px',
-                  height: '64px',
-                  borderRadius: '50%',
-                  background: 'rgba(22, 160, 133, 0.15)',
-                  color: 'var(--emerald-500)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto'
-                }}>
-                  <CheckCircle2 size={32} />
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '1.4rem', fontWeight: 800 }}>
-                    {lang === 'ar' ? 'شكرًا لقلبك السخي!' : 'Thank you for your generous heart!'}
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginTop: '10px', lineHeight: 1.6 }}>
-                    {t.donate.success}
-                  </p>
-                </div>
-                <button 
-                  onClick={() => {
-                    setIsSuccess(false);
-                    setCustomAmount('');
-                    setSelectedAmount(500);
-                  }}
+              <div className="success-panel">
+                <div className="success-icon"><CheckCircle2 size={28} /></div>
+                <h2>{t.form_ui.donateThanks}</h2>
+                <p style={{ color: 'var(--text-secondary)' }}>{t.donate.success}</p>
+                <button
+                  type="button"
                   className="btn-secondary"
-                  style={{ width: 'fit-content', margin: '10px auto 0 auto' }}
+                  onClick={() => { setIsSuccess(false); setCustomAmount(''); setSelectedAmount(500); }}
                 >
-                  {lang === 'ar' ? 'الرجوع للمحرر' : 'Donate Again'}
+                  {t.form_ui.donateAgain}
                 </button>
               </div>
             )}
           </div>
 
-          {/* DYNAMIC ECOLOGICAL IMPACT ESTIMATOR SIDEBAR */}
-          <div className="glass-panel" style={{
-            padding: '36px',
-            borderRadius: '24px',
-            background: 'linear-gradient(135deg, rgba(22, 160, 133, 0.05), rgba(41, 128, 185, 0.05))',
-            border: '1px solid var(--emerald-500)',
-            position: 'sticky',
-            top: '100px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-              <Sparkles size={24} style={{ color: 'var(--emerald-500)' }} />
-              <h3 style={{ fontSize: '1.3rem', fontWeight: 800 }}>{t.donate.impact_calc}</h3>
+          <aside className="card impact-panel">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+              <Sparkles size={22} color="var(--forest-700)" />
+              <h2 style={{ fontSize: '1.2rem' }}>{t.donate.impact_calc}</h2>
             </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              {/* Stat 1: Trees */}
-              <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                <div style={{
-                  background: 'rgba(22, 160, 133, 0.15)',
-                  color: 'var(--emerald-500)',
-                  width: '50px',
-                  height: '50px',
-                  borderRadius: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 800,
-                  fontSize: '1.3rem',
-                  flexShrink: 0
-                }}>
-                  {treesPlanted}
-                </div>
-                <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                  {t.donate.impact_trees}
-                </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div className="impact-row">
+                <div className="impact-num">{treesPlanted}</div>
+                <p>{t.donate.impact_trees}</p>
               </div>
-
-              {/* Stat 2: Clean Water */}
-              <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                <div style={{
-                  background: 'rgba(41, 128, 185, 0.15)',
-                  color: 'var(--ocean-500)',
-                  width: '50px',
-                  height: '50px',
-                  borderRadius: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 800,
-                  fontSize: '1.3rem',
-                  flexShrink: 0
-                }}>
-                  {waterSecured}
-                </div>
-                <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                  {t.donate.impact_water}
-                </p>
+              <div className="impact-row">
+                <div className="impact-num">{waterSecured}</div>
+                <p>{t.donate.impact_water}</p>
               </div>
-
-              {/* Stat 3: Coastal Waste */}
-              <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                <div style={{
-                  background: 'rgba(243, 156, 18, 0.15)',
-                  color: 'var(--gold-500)',
-                  width: '50px',
-                  height: '50px',
-                  borderRadius: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 800,
-                  fontSize: '1.3rem',
-                  flexShrink: 0
-                }}>
-                  {beachCleaned}
-                </div>
-                <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                  {t.donate.impact_waste}
-                </p>
+              <div className="impact-row">
+                <div className="impact-num">{beachCleaned}</div>
+                <p>{t.donate.impact_waste}</p>
               </div>
-
-              {/* Slogan footnote */}
-              <div style={{
-                marginTop: '16px',
-                paddingTop: '20px',
-                borderTop: '1px solid var(--border-color)',
-                display: 'flex',
-                gap: '12px',
-                color: 'var(--text-secondary)',
-                fontSize: '0.85rem'
-              }}>
-                <ShieldAlert size={28} style={{ color: 'var(--emerald-500)', flexShrink: 0 }} />
-                <span>
-                  {lang === 'ar' 
-                    ? 'هذا التقدير مبني على التكلفة الفعلية للمشروعات الميدانية. تلتزم المنظمة بالشفافية الكاملة وحوكمة التبرعات.' 
-                    : 'This estimation is based on real operation costs. We guarantee full audit transparency.'}
-                </span>
+              <div className="impact-box" style={{ marginTop: 8 }}>
+                <ShieldAlert size={22} style={{ color: 'var(--forest-700)', flexShrink: 0 }} />
+                <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{t.form_ui.impactNote}</span>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>

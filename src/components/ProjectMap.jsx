@@ -3,6 +3,8 @@ import { Calendar, CheckCircle, Film, Image as ImageIcon, Info, MapPin, X } from
 import { fetchProjects, peekProjectsCache } from '../lib/projectsApi';
 import { getRegionLabel, groupProjectsByRegion } from '../data/projectsData';
 import { localize } from '../lib/localize';
+import PageHeader from './PageHeader';
+import EmptyState from './EmptyState';
 
 // Real Mauritania outline path from simplemaps.com (CC-licensed)
 // viewBox: 0 0 1000 1000
@@ -38,25 +40,18 @@ function useIsMobile(query = '(max-width: 768px)') {
 }
 
 export default function ProjectMap({ t, lang }) {
-  const [projects, setProjects] = useState([]);
-  const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const staleProjects = peekProjectsCache();
+  const [projects, setProjects] = useState(staleProjects || []);
+  const [selectedProjectId, setSelectedProjectId] = useState(staleProjects?.[0]?.id || null);
   const [activeMedia, setActiveMedia] = useState(null);
   const [hoveredRegionId, setHoveredRegionId] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!staleProjects);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
-
-    // Serve stale data instantly — no spinner on repeat visits
     const stale = peekProjectsCache();
-    if (stale) {
-      setProjects(stale);
-      setSelectedProjectId(stale[0]?.id || null);
-      setIsLoading(false);
-    }
 
-    // Always fetch fresh in background
     fetchProjects()
       .then((data) => {
         if (!isMounted) return;
@@ -64,18 +59,16 @@ export default function ProjectMap({ t, lang }) {
         setSelectedProjectId((id) => id || data[0]?.id || null);
         setIsLoading(false);
       })
-      .catch((err) => {
+      .catch(() => {
         if (!isMounted) return;
         if (!stale) {
-          setError(err instanceof Error ? err.message : 'Failed to load projects');
+          setError(t.map_ui.errorText);
           setIsLoading(false);
         }
       });
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    return () => { isMounted = false; };
+  }, [t.map_ui.errorText]);
 
   const selectedProject = useMemo(
     () => projects.find((project) => project.id === selectedProjectId) || null,
@@ -97,144 +90,75 @@ export default function ProjectMap({ t, lang }) {
 
   const isMobile = useIsMobile();
 
-  // Detail card for the currently selected project — reused on desktop (side
-  // column) and on mobile (rendered inline directly under the chosen card).
   const renderDetail = () => {
     if (!selectedProject) return null;
     return (
-      <div
-        className="glass-panel animate-fade-in"
-        style={{
-          padding: '32px',
-          borderRadius: '24px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '18px',
-          borderColor: 'var(--emerald-500)',
-          position: 'relative',
-        }}
-      >
+      <div className="card detail-card animate-fade-in">
         <button
           type="button"
+          className="icon-btn detail-close"
           onClick={() => setSelectedProjectId(null)}
-          style={{
-            position: 'absolute',
-            top: '16px',
-            right: lang === 'ar' ? 'auto' : '16px',
-            left: lang === 'ar' ? '16px' : 'auto',
-            background: 'rgba(249,250,251,0.8)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '50%',
-            width: '32px',
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--text-secondary)',
-            cursor: 'pointer',
-            boxShadow: 'var(--shadow-soft)',
-          }}
+          aria-label={t.map_section.close}
         >
           <X size={16} />
         </button>
 
         <div>
-          <span
-            style={{
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              color: 'var(--emerald-500)',
-              letterSpacing: '1px',
-            }}
-          >
+          <span className="eyebrow">
             {getRegionLabel(selectedProject.regionId, lang)} • {localize(selectedProject, 'category', lang)}
           </span>
-          <h3 style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '6px' }}>{localize(selectedProject, 'title', lang)}</h3>
+          <h3 style={{ fontSize: '1.4rem', marginTop: 8 }}>{localize(selectedProject, 'title', lang)}</h3>
           {selectedProject.projectDate && (
-            <p
-              style={{
-                marginTop: '8px',
-                color: 'var(--text-secondary)',
-                fontSize: '0.88rem',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
+            <p className="meta-row" style={{ marginTop: 8 }}>
               <Calendar size={14} />
-              {lang === 'ar'
-                ? `تاريخ المشروع: ${formatProjectDate(selectedProject.projectDate, lang)}`
-                : lang === 'fr'
-                  ? `Date du projet: ${formatProjectDate(selectedProject.projectDate, lang)}`
-                  : `Project date: ${formatProjectDate(selectedProject.projectDate, lang)}`}
+              {t.map_ui.projectDate}: {formatProjectDate(selectedProject.projectDate, lang)}
             </p>
           )}
         </div>
 
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.7 }}>{localize(selectedProject, 'description', lang)}</p>
+        <p style={{ color: 'var(--text-secondary)' }}>{localize(selectedProject, 'description', lang)}</p>
 
-        <div
-          style={{
-            padding: '14px',
-            borderRadius: '12px',
-            background: 'rgba(22, 160, 133, 0.06)',
-            border: '1px dashed rgba(22, 160, 133, 0.25)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-          }}
-        >
-          <CheckCircle size={18} style={{ color: 'var(--emerald-500)', flexShrink: 0 }} />
-          <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+        <div className="impact-box">
+          <CheckCircle size={18} style={{ color: 'var(--forest-700)', flexShrink: 0 }} />
+          <span>
             <strong>{t.map_section.impact_label}</strong>
             {localize(selectedProject, 'impact', lang)}
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setActiveMedia(activeMedia === 'video' ? null : 'video')}
             className="btn-primary"
-            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.88rem', padding: '11px' }}
+            style={{ flex: 1 }}
           >
             <Film size={15} />
-            {lang === 'ar' ? 'شاهد الفيديو' : lang === 'fr' ? 'Voir la vidéo' : 'Watch Video'}
+            {t.map_ui.watchVideo}
           </button>
           <button
             type="button"
             onClick={() => setActiveMedia(activeMedia === 'photos' ? null : 'photos')}
             className="btn-secondary"
-            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.88rem', padding: '9px', color: 'var(--text-primary)' }}
+            style={{ flex: 1 }}
           >
             <ImageIcon size={15} />
-            {lang === 'ar' ? 'معرض الصور' : lang === 'fr' ? 'Photos' : 'Photos'}
+            {t.map_ui.photosCta}
           </button>
         </div>
 
         {activeMedia && (
-          <div
-            className="animate-fade-in"
-            style={{
-              background: 'rgba(240, 253, 248, 0.9)',
-              borderRadius: '14px',
-              padding: '16px',
-              border: '1px solid rgba(16,185,129,0.15)',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>
-                {activeMedia === 'video' ? t.map_section.video_title : t.map_section.images_title}
-              </span>
-              <button type="button" onClick={() => setActiveMedia(null)} style={{ border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+          <div className="card" style={{ padding: 16, background: 'var(--forest-50)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <strong>{activeMedia === 'video' ? t.map_section.video_title : t.map_section.images_title}</strong>
+              <button type="button" className="icon-btn" onClick={() => setActiveMedia(null)} aria-label={t.map_section.close}>
                 <X size={13} />
               </button>
             </div>
 
             {activeMedia === 'video' ? (
               selectedProject.videoUrl ? (
-                <div style={{ borderRadius: '10px', overflow: 'hidden', position: 'relative', paddingTop: '56.25%', background: '#000' }}>
+                <div style={{ borderRadius: 10, overflow: 'hidden', position: 'relative', paddingTop: '56.25%', background: '#000' }}>
                   <video
                     src={selectedProject.videoUrl}
                     controls
@@ -242,29 +166,22 @@ export default function ProjectMap({ t, lang }) {
                   />
                 </div>
               ) : (
-                <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{t.map_section.no_video}</div>
+                <p style={{ color: 'var(--text-secondary)' }}>{t.map_section.no_video}</p>
               )
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
+              <div className="media-grid">
                 {selectedProject.images.length > 0 ? (
                   selectedProject.images.map((img, idx) => (
-                    <div key={`${selectedProject.id}-${idx}`} style={{ borderRadius: '8px', overflow: 'hidden', height: '110px', cursor: 'zoom-in' }}>
-                      <img
-                        src={img}
-                        alt={`${localize(selectedProject, 'title', lang)}-${idx}`}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s ease' }}
-                        onClick={() => window.open(img, '_blank')}
-                        onMouseEnter={(event) => {
-                          event.currentTarget.style.transform = 'scale(1.08)';
-                        }}
-                        onMouseLeave={(event) => {
-                          event.currentTarget.style.transform = 'scale(1)';
-                        }}
-                      />
-                    </div>
+                    <img
+                      key={`${selectedProject.id}-${idx}`}
+                      src={img}
+                      alt={`${localize(selectedProject, 'title', lang)} ${idx + 1}`}
+                      loading="lazy"
+                      onClick={() => window.open(img, '_blank')}
+                    />
                   ))
                 ) : (
-                  <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{t.map_section.images_title}</div>
+                  <p style={{ color: 'var(--text-secondary)' }}>{t.map_section.images_title}</p>
                 )}
               </div>
             )}
@@ -275,242 +192,88 @@ export default function ProjectMap({ t, lang }) {
   };
 
   return (
-    <section
-      id="map"
-      style={{
-        padding: '100px 0',
-        background: 'linear-gradient(to bottom, rgba(22, 160, 133, 0.02), var(--bg-app))',
-        position: 'relative',
-      }}
-    >
+    <section id="map" className="page-section">
       <div className="container">
-        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          <h2
-            style={{
-              fontSize: 'clamp(2rem, 4vw, 2.75rem)',
-              fontWeight: 800,
-              marginBottom: '16px',
-              background: 'linear-gradient(135deg, var(--text-primary), var(--emerald-500))',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              display: 'inline-block',
-            }}
-          >
-            {t.map_section.title}
-          </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', maxWidth: '720px', margin: '8px auto 0' }}>
-            {t.map_section.subtitle}
-          </p>
-          <div style={{ width: '80px', height: '4px', background: 'var(--emerald-500)', margin: '16px auto 0', borderRadius: '2px' }} />
-        </div>
+        <PageHeader title={t.map_section.title} subtitle={t.map_section.subtitle} />
 
         {isLoading ? (
-          <div
-            className="glass-panel"
-            style={{
-              padding: '48px',
-              borderRadius: '28px',
-              textAlign: 'center',
-              background: 'rgba(240, 253, 248, 0.6)',
-              border: '2px dashed rgba(16, 185, 129, 0.24)',
-            }}
-          >
-            <Info size={34} style={{ marginBottom: '12px', color: 'var(--emerald-600)' }} />
-            <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '10px' }}>Loading projects</h3>
-            <p style={{ color: 'var(--text-secondary)', maxWidth: '520px', margin: '0 auto', lineHeight: 1.7 }}>
-              We’re fetching the latest published projects from the backend.
-            </p>
-          </div>
+          <EmptyState icon={<Info size={28} />} title={t.map_ui.loadingTitle} text={t.map_ui.loadingText} />
         ) : error ? (
-          <div
-            className="glass-panel"
-            style={{
-              padding: '48px',
-              borderRadius: '28px',
-              textAlign: 'center',
-              background: 'rgba(254, 242, 242, 0.8)',
-              border: '2px dashed rgba(239, 68, 68, 0.24)',
-            }}
-          >
-            <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '10px', color: '#b91c1c' }}>Could not load projects</h3>
-            <p style={{ color: 'var(--text-secondary)', maxWidth: '520px', margin: '0 auto', lineHeight: 1.7 }}>{error}</p>
-          </div>
+          <EmptyState error icon={<Info size={28} />} title={t.map_ui.errorTitle} text={error} />
         ) : projects.length === 0 ? (
-          <div
-            className="glass-panel"
-            style={{
-              padding: '48px',
-              borderRadius: '28px',
-              textAlign: 'center',
-              background: 'rgba(240, 253, 248, 0.6)',
-              border: '2px dashed rgba(16, 185, 129, 0.24)',
-            }}
-          >
-            <div
-              style={{
-                width: '68px',
-                height: '68px',
-                margin: '0 auto 18px',
-                borderRadius: '50%',
-                background: 'rgba(16, 185, 129, 0.08)',
-                color: 'var(--emerald-600)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Info size={34} />
-            </div>
-            <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '10px' }}>No projects published yet</h3>
-            <p style={{ color: 'var(--text-secondary)', maxWidth: '520px', margin: '0 auto', lineHeight: 1.7 }}>
-              Open the hidden admin page and add your first project. Once saved, it will appear here with its photos, video, and map pin.
-            </p>
-          </div>
+          <EmptyState
+            icon={<MapPin size={28} />}
+            title={t.map_ui.emptyTitle}
+            text={t.map_ui.emptyText}
+            actions={(
+              <>
+                <a className="btn-primary" href="/volunteer">{t.nav.volunteer}</a>
+                <a className="btn-secondary" href="/contact">{t.nav.contact}</a>
+              </>
+            )}
+          />
         ) : (
-          <div
-            className="map-split"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(320px, 0.9fr) minmax(320px, 1.1fr)',
-              gap: '28px',
-              alignItems: 'start',
-            }}
-          >
-            <div style={{ display: 'grid', gap: '16px' }}>
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {projects.map((project) => {
-                  const isActive = selectedProject?.id === project.id;
-                  return (
-                    <Fragment key={project.id}>
+          <div className="map-split">
+            <div className="map-list">
+              {projects.map((project) => {
+                const isActive = selectedProject?.id === project.id;
+                return (
+                  <Fragment key={project.id}>
                     <button
                       type="button"
+                      className={`project-card${isActive ? ' is-active' : ''}`}
                       onClick={() => selectProject(project)}
-                      style={{
-                        textAlign: 'start',
-                        border: `1px solid ${isActive ? 'rgba(16,185,129,0.55)' : 'rgba(16,185,129,0.12)'}`,
-                        background: isActive ? 'rgba(16, 185, 129, 0.08)' : 'white',
-                        borderRadius: '22px',
-                        padding: '18px',
-                        boxShadow: isActive ? 'var(--shadow-glow)' : 'var(--shadow-soft)',
-                        cursor: 'pointer',
-                        transition: 'var(--transition-smooth)',
-                        width: '100%',
-                      }}
                     >
-                      <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-                        <div
-                          style={{
-                            width: '84px',
-                            height: '84px',
-                            borderRadius: '18px',
-                            overflow: 'hidden',
-                            background: 'var(--bg-surface-alt)',
-                            flexShrink: 0,
-                          }}
-                        >
+                      <div className="project-card-inner">
+                        <div className="project-thumb">
                           {project.images[0] ? (
-                            <img src={project.images[0]} alt={localize(project, 'title', lang)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <img src={project.images[0]} alt="" loading="lazy" />
                           ) : (
-                            <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'var(--text-muted)' }}>
-                              <ImageIcon size={20} />
-                            </div>
+                            <ImageIcon size={20} />
                           )}
                         </div>
-
                         <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--emerald-600)' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--forest-700)' }}>
                               {getRegionLabel(project.regionId, lang)}
                             </span>
                             <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                              {project.images.length} photo{project.images.length === 1 ? '' : 's'}
+                              {project.images.length} {project.images.length === 1 ? t.map_ui.photo : t.map_ui.photos}
                             </span>
                           </div>
-                          <h3 style={{ fontSize: '1.04rem', fontWeight: 800, marginTop: '8px', lineHeight: 1.25 }}>{localize(project, 'title', lang)}</h3>
-                          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '8px', lineHeight: 1.55 }}>
+                          <h3 style={{ fontSize: '1.04rem', marginTop: 6 }}>{localize(project, 'title', lang)}</h3>
+                          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 6 }}>
                             {(() => { const d = localize(project, 'description', lang); return d.length > 130 ? `${d.slice(0, 130)}...` : d; })()}
                           </p>
-
-                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
-                            <span
-                              style={{
-                                padding: '5px 10px',
-                                borderRadius: '999px',
-                                background: 'rgba(16, 185, 129, 0.08)',
-                                color: 'var(--emerald-700)',
-                                fontSize: '0.74rem',
-                                fontWeight: 700,
-                              }}
-                            >
-                              {localize(project, 'category', lang)}
-                            </span>
+                          <div className="chip-row">
+                            <span className="chip">{localize(project, 'category', lang)}</span>
                             {project.projectDate && (
-                              <span
-                                style={{
-                                  padding: '5px 10px',
-                                  borderRadius: '999px',
-                                  background: 'rgba(59, 130, 246, 0.08)',
-                                  color: 'var(--ocean-600)',
-                                  fontSize: '0.74rem',
-                                  fontWeight: 700,
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                }}
-                              >
-                                <Calendar size={12} />
-                                {formatProjectDate(project.projectDate, lang)}
+                              <span className="chip">
+                                <Calendar size={12} /> {formatProjectDate(project.projectDate, lang)}
                               </span>
                             )}
-                            {project.videoUrl && (
-                              <span
-                                style={{
-                                  padding: '5px 10px',
-                                  borderRadius: '999px',
-                                  background: 'rgba(59, 130, 246, 0.08)',
-                                  color: 'var(--ocean-600)',
-                                  fontSize: '0.74rem',
-                                  fontWeight: 700,
-                                }}
-                              >
-                                Video
-                              </span>
-                            )}
+                            {project.videoUrl && <span className="chip">{t.map_ui.video}</span>}
                           </div>
                         </div>
                       </div>
                     </button>
                     {isMobile && isActive && renderDetail()}
-                    </Fragment>
-                  );
-                })}
-              </div>
+                  </Fragment>
+                );
+              })}
             </div>
 
-            <div style={{ display: 'grid', gap: '20px' }}>
-              <div
-                className="glass-panel map-canvas"
-                style={{
-                  padding: '22px',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  position: 'relative',
-                  minHeight: '540px',
-                  overflow: 'visible',
-                }}
-              >
-                <svg viewBox="0 0 1000 1000" width="100%" height="100%" style={{ maxWidth: '560px', maxHeight: '560px', overflow: 'visible' }}>
+            <div style={{ display: 'grid', gap: 16 }}>
+              <div className="card map-canvas">
+                <svg viewBox="0 0 1000 1000" width="100%" height="100%" style={{ maxWidth: 560, maxHeight: 560, overflow: 'visible' }} role="img" aria-label={t.map_section.title}>
                   <path
                     d={MAURITANIA_PATH}
                     style={{
-                      fill: 'rgba(16, 185, 129, 0.12)',
-                      stroke: 'rgba(16, 185, 129, 0.45)',
-                      strokeWidth: '2.5',
-                      transition: 'fill 0.3s ease',
+                      fill: 'rgba(31, 92, 69, 0.12)',
+                      stroke: 'rgba(31, 92, 69, 0.45)',
+                      strokeWidth: 2.5,
                     }}
                   />
-
                   {groupedProjects.map(({ pin, projects: pinProjects }) => {
                     const isActive = selectedProject && selectedProject.regionId === pin.id;
                     const isHovered = hoveredRegionId === pin.id;
@@ -529,19 +292,18 @@ export default function ProjectMap({ t, lang }) {
                           cx={pin.x}
                           cy={pin.y}
                           r={highlight ? 22 : 16}
-                          fill={highlight ? 'rgba(22, 160, 133, 0.3)' : 'rgba(22, 160, 133, 0.15)'}
+                          fill={highlight ? 'rgba(31, 92, 69, 0.28)' : 'rgba(31, 92, 69, 0.14)'}
                           className="animate-pulse-ring"
                         />
                         <circle
                           cx={pin.x}
                           cy={pin.y}
                           r={highlight ? 12 : 8}
-                          fill={highlight ? 'var(--emerald-500)' : 'rgba(22, 160, 133, 0.6)'}
+                          fill={highlight ? 'var(--forest-600)' : 'rgba(31, 92, 69, 0.7)'}
                           stroke="white"
                           strokeWidth="2"
                         />
                         <circle cx={pin.x} cy={pin.y} r={highlight ? 5 : 3} fill="white" />
-
                         {highlight ? (
                           <g>
                             <rect
@@ -551,15 +313,14 @@ export default function ProjectMap({ t, lang }) {
                               height="22"
                               rx="6"
                               fill="rgba(255, 255, 255, 0.95)"
-                              stroke="var(--emerald-500)"
+                              stroke="var(--forest-600)"
                               strokeWidth="1.5"
-                              filter="drop-shadow(0 2px 6px rgba(0,0,0,0.10))"
                             />
                             <text
                               x={pin.x}
                               y={pin.y - 25}
                               textAnchor="middle"
-                              fill="var(--emerald-700)"
+                              fill="var(--forest-800)"
                               style={{ fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-sans)' }}
                             >
                               {label}
@@ -570,7 +331,7 @@ export default function ProjectMap({ t, lang }) {
                             x={pin.x}
                             y={pin.y + 22}
                             textAnchor="middle"
-                            fill="rgba(6, 95, 70, 0.55)"
+                            fill="rgba(18, 53, 42, 0.7)"
                             style={{ fontSize: '9px', fontFamily: 'var(--font-sans)', pointerEvents: 'none' }}
                           >
                             {getLabel(pin)}
@@ -582,50 +343,8 @@ export default function ProjectMap({ t, lang }) {
                 </svg>
               </div>
 
-              {!isMobile && (selectedProject ? (
-                renderDetail()
-              ) : (
-                <div
-                  className="glass-panel"
-                  style={{
-                    padding: '50px 40px',
-                    borderRadius: '24px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                    gap: '20px',
-                    minHeight: '350px',
-                    background: 'rgba(240, 253, 248, 0.5)',
-                    border: '2px dashed rgba(16, 185, 129, 0.25)',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '50%',
-                      background: 'rgba(22, 160, 133, 0.05)',
-                      color: 'var(--emerald-500)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <MapPin size={32} />
-                  </div>
-                  <div>
-                    <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '10px' }}>{t.map_section.select_region}</h3>
-                    <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', maxWidth: '360px', lineHeight: 1.6 }}>
-                      {lang === 'ar'
-                        ? 'اختر أي بطاقة منشورة أو أي نقطة مضيئة على الخريطة لعرض التفاصيل والصور والفيديو.'
-                        : lang === 'fr'
-                          ? 'Select a published card or a glowing map pin to see its media.'
-                          : 'Select a published card or a glowing map pin to see its media.'}
-                    </p>
-                  </div>
-                </div>
+              {!isMobile && (selectedProject ? renderDetail() : (
+                <EmptyState icon={<MapPin size={28} />} title={t.map_section.select_region} text={t.map_ui.selectHint} />
               ))}
             </div>
           </div>

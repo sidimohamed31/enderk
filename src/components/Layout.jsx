@@ -11,9 +11,10 @@ export default function Layout({ lang, setLang, t }) {
   }, [pathname]);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-app)' }}>
+    <div className="site-shell">
+      <a className="skip-link" href="#main">{t.ui.skip}</a>
       <Navbar lang={lang} setLang={setLang} t={t} />
-      <main style={{ flex: 1 }}>
+      <main id="main" className="site-main">
         <Outlet />
       </main>
       <Footer t={t} lang={lang} />
