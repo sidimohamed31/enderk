@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import Hero from './components/Hero';
 import StatsSection from './components/StatsSection';
@@ -16,6 +16,17 @@ import NewsDetail from './components/NewsDetail';
 import { getApiBaseUrl } from './lib/projectsApi';
 import { translations } from './data/translations';
 
+const LANGS = ['ar', 'fr', 'en'];
+
+function readSavedLang() {
+  try {
+    const saved = localStorage.getItem('enderek-lang');
+    return LANGS.includes(saved) ? saved : 'ar';
+  } catch {
+    return 'ar';
+  }
+}
+
 function ProtectedAdmin() {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem('admin_auth') === '1');
   if (!authed) return <AdminLogin onSuccess={() => setAuthed(true)} />;
@@ -23,18 +34,19 @@ function ProtectedAdmin() {
 }
 
 function App() {
-  const [lang, setLang] = useState('ar');
+  const [lang, setLang] = useState(readSavedLang);
+  const { pathname } = useLocation();
 
   const t = translations[lang] || translations.ar;
 
   useEffect(() => {
+    if (pathname.startsWith('/admin')) return;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
     document.documentElement.style.colorScheme = 'light';
-  }, [lang]);
+    try { localStorage.setItem('enderek-lang', lang); } catch { /* ignore quota */ }
+  }, [lang, pathname]);
 
-  // Keep the Render.com backend warm — ping /health immediately on load,
-  // then every 14 minutes so it never hits the 15-minute sleep threshold.
   useEffect(() => {
     const url = `${getApiBaseUrl()}/health`;
     fetch(url).catch(() => {});

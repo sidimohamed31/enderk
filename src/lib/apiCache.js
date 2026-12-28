@@ -31,5 +31,7 @@ export function writeCache(key, data) {
 export function burstCache(key) {
   try {
     localStorage.removeItem(`enderek:${key}`);
-  } catch {}
+  } catch {
+    // Ignore storage failures; the next fetch will refill the cache.
+  }
 }
