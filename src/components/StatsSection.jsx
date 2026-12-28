@@ -103,7 +103,7 @@ function StatCard({ stat, label, index, started }) {
         color: accent.num,
         lineHeight: 1,
         marginBottom: '10px',
-        fontFamily: 'var(--font-latin)',
+        fontFamily: 'var(--font-sans)',
         letterSpacing: '-0.02em',
       }}>
         {count}{stat.suffix}

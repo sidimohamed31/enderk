@@ -81,7 +81,7 @@ export default function Navbar({ lang, setLang, t }) {
               fontWeight: 800, 
               fontSize: '1.25rem', 
               letterSpacing: '0.5px',
-              fontFamily: lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-latin)',
+              fontFamily: 'var(--font-display)',
               background: 'linear-gradient(135deg, var(--emerald-500), var(--ocean-500))',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent'

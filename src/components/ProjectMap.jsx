@@ -560,7 +560,7 @@ export default function ProjectMap({ t, lang }) {
                               y={pin.y - 25}
                               textAnchor="middle"
                               fill="var(--emerald-700)"
-                              style={{ fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-arabic)' }}
+                              style={{ fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-sans)' }}
                             >
                               {label}
                             </text>
@@ -571,7 +571,7 @@ export default function ProjectMap({ t, lang }) {
                             y={pin.y + 22}
                             textAnchor="middle"
                             fill="rgba(6, 95, 70, 0.55)"
-                            style={{ fontSize: '9px', fontFamily: 'var(--font-arabic)', pointerEvents: 'none' }}
+                            style={{ fontSize: '9px', fontFamily: 'var(--font-sans)', pointerEvents: 'none' }}
                           >
                             {getLabel(pin)}
                           </text>

@@ -18,7 +18,13 @@ export default function VolunteerForm({ t, lang }) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
-  const downloadCard = () => {
+  const downloadCard = async () => {
+    try {
+      await document.fonts.load('22px "thmanyah sans"');
+      await document.fonts.load('bold 22px "thmanyah sans"');
+    } catch {
+      // Fall back to the family stack below if the webfont is unavailable.
+    }
     const W = 520, H = 330, S = 2;
     const canvas = document.createElement('canvas');
     canvas.width = W * S;
@@ -68,10 +74,10 @@ export default function VolunteerForm({ t, lang }) {
 
       // Org name
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 15px sans-serif';
+      ctx.font = 'bold 15px "thmanyah sans", sans-serif';
       ctx.fillText('ENDERK', 66, 46);
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "thmanyah sans", sans-serif';
       ctx.fillText('ENVIRONMENTAL NGO', 66, 60);
 
       // Status badge
@@ -85,7 +91,7 @@ export default function VolunteerForm({ t, lang }) {
       rRect(badgeX, 31, badgeW, badgeH, 8);
       ctx.stroke();
       ctx.fillStyle = '#00e699';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "thmanyah sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(badgeLabel, badgeX + badgeW / 2, 47);
       ctx.textAlign = 'left';
@@ -109,12 +115,12 @@ export default function VolunteerForm({ t, lang }) {
 
       // Name
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 22px sans-serif';
+      ctx.font = 'bold 22px "thmanyah sans", sans-serif';
       ctx.fillText(form.name || (lang === 'ar' ? 'الاسم الكامل' : 'Full Name'), 116, 130);
 
       // Interest
       ctx.fillStyle = '#16a085';
-      ctx.font = '13px sans-serif';
+      ctx.font = '13px "thmanyah sans", sans-serif';
       ctx.fillText(form.interest || (lang === 'ar' ? 'مجال التدخل' : 'Intervention Area'), 116, 152);
 
       // Footer divider
@@ -124,7 +130,7 @@ export default function VolunteerForm({ t, lang }) {
 
       // Volunteer ID
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.font = '8px sans-serif';
+      ctx.font = '8px "thmanyah sans", sans-serif';
       ctx.fillText('VOLUNTEER ID', 30, 222);
       ctx.fillStyle = '#e0e0e0';
       ctx.font = 'bold 14px monospace';
@@ -132,17 +138,17 @@ export default function VolunteerForm({ t, lang }) {
 
       // Location
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.font = '8px sans-serif';
+      ctx.font = '8px "thmanyah sans", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText('LOCATION', W - 30, 222);
       ctx.fillStyle = '#e0e0e0';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "thmanyah sans", sans-serif';
       ctx.fillText(form.region || 'Mauritania', W - 30, 242);
       ctx.textAlign = 'left';
 
       // Website
       ctx.fillStyle = 'rgba(22,160,133,0.7)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "thmanyah sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('www.enderek.org', W / 2, 290);
 
