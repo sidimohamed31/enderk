@@ -27,8 +27,8 @@ export const translations = {
           text: "حملات تشجير وتثبيت الكثبان الرملية لحماية الواحات والأراضي الزراعية."
         },
         {
-          title: "توفير المياه النظيفة والصرف الصحي",
-          text: "مشاريع تأهيل نقاط المياه وتحسين الصحة العامة للمجتمعات الأكثر هشاشة."
+          title: "مكافحة التغير المناخي",
+          text: "مشاريع التكيف المناخي وتعزيز صمود المجتمعات الأكثر هشاشة أمام آثار التغير المناخي."
         },
         {
           title: "تمكين المجتمعات المحلية والعمل التطوعي",
@@ -64,7 +64,7 @@ export const translations = {
         community: "التعليم والمجتمع"
       },
       list: [
-        { id: 1, cat: "water", name: "المياه والصرف الصحي والنظافة (WASH)", desc: "تحسين الوصول إلى المياه الصالحة للشرب، وإنشاء وتأهيل نقاط المياه والخزانات، والتوعية السلوكية الصحية بالمدارس والمجتمعات." },
+        { id: 1, cat: "energy", name: "مكافحة التغير المناخي", desc: "مشاريع التكيف مع آثار التغير المناخي، والحد من الانبعاثات، ودعم الحلول الطبيعية لحماية المجتمعات." },
         { id: 2, cat: "water", name: "حماية البيئة", desc: "الحد من التلوث وإدارة النفايات الصلبة والسائلة وحملات النظافة البيئية والتوعية البيئية العامة." },
         { id: 3, cat: "water", name: "التنوع البيولوجي", desc: "المحافظة على النظم البيئية الطبيعية، حماية الأنواع المهددة بالانقراض، ودعم الرصد البيئي المستمر." },
         { id: 4, cat: "ocean", name: "البيئة البحرية والساحلية", desc: "مكافحة التلوث البحري وحماية الشواطئ والمحافظة على النظم البيئية الفريدة بالساحل الموريتاني." },
@@ -91,7 +91,7 @@ export const translations = {
         "مكافحة التلوث البيئي بجميع أشكاله.",
         "تعزيز التكيف مع التغير المناخي وبناء القدرة على الصمود.",
         "مكافحة التصحر واستعادة النظم البيئية المتدهورة.",
-        "تحسين الوصول إلى المياه وخدمات الصرف الصحي والنظافة.",
+        "دعم مكافحة التغير المناخي وتعزيز قدرة المجتمعات على الصمود.",
         "دعم الاقتصاد الأخضر والاقتصاد الأزرق المستدام.",
         "تعزيز الأمن الغذائي وسبل العيش المستدامة.",
         "دعم استخدام الطاقة المتجددة والحلول البيئية المبتكرة.",
@@ -287,8 +287,8 @@ export const translations = {
           text: "Campagnes de reboisement et de fixation des dunes pour protéger les oasis et les terres arables."
         },
         {
-          title: "Accès à l'eau potable et assainissement (WASH)",
-          text: "Réhabilitation des points d'eau et amélioration de l'hygiène pour les populations vulnérables."
+          title: "Lutte contre le changement climatique",
+          text: "Projets d'adaptation climatique et renforcement de la résilience des communautés les plus vulnérables."
         },
         {
           title: "Autonomisation des communautés et volontariat",
@@ -324,7 +324,7 @@ export const translations = {
         community: "Éducation & Société"
       },
       list: [
-        { id: 1, cat: "water", name: "Eau, Assainissement & Hygiène (WASH)", desc: "Amélioration de l'accès à l'eau potable, construction de réservoirs et sensibilisation à l'hygiène dans les écoles." },
+        { id: 1, cat: "energy", name: "Lutte contre le changement climatique", desc: "Projets d'adaptation aux effets du climat, réduction des émissions et solutions naturelles pour protéger les communautés." },
         { id: 2, cat: "water", name: "Protection de l'Environnement", desc: "Réduction des pollutions, gestion des déchets solides et liquides et campagnes de nettoyage publiques." },
         { id: 3, cat: "water", name: "Conservation de la Biodiversité", desc: "Sauvegarde des espèces menacées, préservation des écosystèmes et promotion du suivi écologique." },
         { id: 4, cat: "ocean", name: "Environnement Marin & Côtier", desc: "Protection des côtes contre l'érosion, lutte contre la pollution marine et gestion durable des ressources." },
@@ -351,7 +351,7 @@ export const translations = {
         "Lutter activement contre toutes les formes de pollution.",
         "Renforcer l'adaptation et la résilience face au changement climatique.",
         "Combattre la désertification et restaurer les terres dégradées.",
-        "Améliorer l'accès équitable à l'eau potable et à l'assainissement.",
+        "Soutenir la lutte contre le changement climatique et renforcer la résilience des communautés.",
         "Soutenir la transition vers une économie verte et bleue.",
         "Garantir la sécurité alimentaire et soutenir les moyens de subsistance durables.",
         "Promouvoir l'usage des énergies renouvelables et des technologies propres.",
@@ -547,8 +547,8 @@ export const translations = {
           text: "Afforestation campaigns and sand dune fixation to protect agricultural oasis and lands."
         },
         {
-          title: "Clean Water & Sanitation (WASH)",
-          text: "Rehabilitating water access points and improving hygiene conditions in rural communities."
+          title: "Climate change action",
+          text: "Climate adaptation projects and stronger resilience for the most vulnerable communities."
         },
         {
           title: "Community Empowerment & Volunteering",
@@ -584,7 +584,7 @@ export const translations = {
         community: "Education & Society"
       },
       list: [
-        { id: 1, cat: "water", name: "Water, Sanitation & Hygiene (WASH)", desc: "Improving clean drinking water access, constructing water tanks, and running hygiene education in schools." },
+        { id: 1, cat: "energy", name: "Climate change action", desc: "Climate adaptation projects, emissions reduction, and nature-based solutions that protect communities." },
         { id: 2, cat: "water", name: "Environmental Protection", desc: "Minimizing environmental pollution, managing waste, and coordinating public cleaning campaigns." },
         { id: 3, cat: "water", name: "Biodiversity Conservation", desc: "Preserving local ecosystems, protecting endangered wildlife species, and strengthening ecological monitoring." },
         { id: 4, cat: "ocean", name: "Marine & Coastal Environment", desc: "Fighting coastal erosion, coastal pollution prevention, and securing marine wildlife sanctuaries." },
@@ -611,7 +611,7 @@ export const translations = {
         "Combat environmental pollution in all its forms.",
         "Enhance climate change adaptation and build resilience.",
         "Combat desertification and restore degraded ecosystems.",
-        "Improve clean water access, sanitation, and hygiene.",
+        "Support climate change action and strengthen community resilience.",
         "Support green and sustainable blue economy models.",
         "Enhance food security and support sustainable livelihoods.",
         "Promote renewable energy and innovative environmental solutions.",
