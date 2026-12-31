@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Mail, Phone, MapPin, Send, MessageSquare } from 'lucide-react';
 import PageHeader from './PageHeader';
+import { ORG_EMAIL, ORG_PHONE_DISPLAY, ORG_PHONE_TEL } from '../data/contactInfo';
 
 export default function Contact({ t }) {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
@@ -39,14 +40,14 @@ export default function Contact({ t }) {
                   <div className="icon-tile"><Mail size={20} /></div>
                   <div>
                     <span className="form-label" style={{ marginBottom: 2 }}>{t.contact.email_label}</span>
-                    <a href="mailto:contact@enderek.org">contact@enderek.org</a>
+                    <a href={`mailto:${ORG_EMAIL}`}>{ORG_EMAIL}</a>
                   </div>
                 </div>
                 <div className="contact-item">
                   <div className="icon-tile"><Phone size={20} /></div>
                   <div>
                     <span className="form-label" style={{ marginBottom: 2 }}>{t.contact.phone_label}</span>
-                    <a href="tel:+22231448080" style={{ direction: 'ltr', display: 'inline-block' }}>+222 31 44 80 80</a>
+                    <a href={`tel:${ORG_PHONE_TEL}`} style={{ direction: 'ltr', display: 'inline-block' }}>{ORG_PHONE_DISPLAY}</a>
                   </div>
                 </div>
               </div>
