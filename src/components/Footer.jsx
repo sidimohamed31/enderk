@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
 import logoImg from '../assets/logo-256.png';
+import { ORG_EMAIL, ORG_PHONE_DISPLAY, ORG_PHONE_TEL } from '../data/contactInfo';
 
 export default function Footer({ t }) {
   const navigate = useNavigate();
@@ -50,11 +51,11 @@ export default function Footer({ t }) {
               <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <MapPin size={16} /> {t.contact.address}
               </span>
-              <a href="mailto:contact@enderek.org" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <Mail size={16} /> contact@enderek.org
+              <a href={`mailto:${ORG_EMAIL}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <Mail size={16} /> {ORG_EMAIL}
               </a>
-              <a href="tel:+22231448080" style={{ display: 'flex', gap: 8, alignItems: 'center', direction: 'ltr' }}>
-                <Phone size={16} /> +222 31 44 80 80
+              <a href={`tel:${ORG_PHONE_TEL}`} style={{ display: 'flex', gap: 8, alignItems: 'center', direction: 'ltr' }}>
+                <Phone size={16} /> {ORG_PHONE_DISPLAY}
               </a>
             </div>
           </div>
