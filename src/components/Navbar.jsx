@@ -85,7 +85,7 @@ export default function Navbar({ lang, setLang, t }) {
             height="48"
           />
           <span>
-            <span className="brand-name">{lang === 'ar' ? 'انديرك' : 'ENDERK'}</span>
+            <span className="brand-name">{lang === 'ar' ? 'انديرك' : 'ENDEREK'}</span>
             <span className="brand-sub">{lang === 'ar' ? 'منظمة بيئية' : 'ENVIRONMENTAL NGO'}</span>
           </span>
         </button>

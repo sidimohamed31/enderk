@@ -42,7 +42,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="ENDERK Projects API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="ENDEREK Projects API", version="1.0.0", lifespan=lifespan)
 project_router = APIRouter()
 
 

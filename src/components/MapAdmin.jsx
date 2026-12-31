@@ -205,7 +205,7 @@ const adminCopy = {
     retranslateBtn: 'Traduire l\'ancien contenu',
     retranslating: 'Traduction en cours...',
     retranslated: (p, n) => `Traduction lancée : ${p} projets et ${n} articles`,
-    whatsappMessage: (name) => `Bonjour ${name}, merci pour votre inscription comme bénévole chez ENDERK. Nous sommes ravis de prendre contact avec vous !`,
+    whatsappMessage: (name) => `Bonjour ${name}, merci pour votre inscription comme bénévole chez ENDEREK. Nous sommes ravis de prendre contact avec vous !`,
   },
   en: {
     adminTag: 'Admin',
@@ -290,7 +290,7 @@ const adminCopy = {
     retranslateBtn: 'Translate existing content',
     retranslating: 'Translating...',
     retranslated: (p, n) => `Translation queued: ${p} projects and ${n} news articles`,
-    whatsappMessage: (name) => `Hello ${name}, thank you for registering as a volunteer with ENDERK Environmental NGO. We're happy to reach out!`,
+    whatsappMessage: (name) => `Hello ${name}, thank you for registering as a volunteer with ENDEREK Environmental NGO. We're happy to reach out!`,
   },
 };
 
@@ -620,7 +620,7 @@ export default function MapAdmin() {
       // Org name
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 15px "thmanyah sans", sans-serif';
-      ctx.fillText('ENDERK', 66, 46);
+      ctx.fillText('ENDEREK', 66, 46);
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.font = '9px "thmanyah sans", sans-serif';
       ctx.fillText('ENVIRONMENTAL NGO', 66, 60);

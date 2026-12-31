@@ -64,7 +64,7 @@ export default function VolunteerForm({ t, lang }) {
 
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 15px "thmanyah sans", sans-serif';
-      ctx.fillText('ENDERK', 66, 46);
+      ctx.fillText('ENDEREK', 66, 46);
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.font = '9px "thmanyah sans", sans-serif';
       ctx.fillText('ENVIRONMENTAL NGO', 66, 60);
