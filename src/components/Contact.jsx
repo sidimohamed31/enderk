@@ -54,7 +54,7 @@ export default function Contact({ t }) {
 
             <div className="card map-embed">
               <iframe
-                title="ENDERK Location"
+                title="ENDEREK Location"
                 src="https://www.google.com/maps?q=18.1075931,-15.9731837&z=16&output=embed"
                 width="100%"
                 height="100%"
