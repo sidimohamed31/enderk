@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, Sparkles, ShieldAlert } from 'lucide-react';
 import PageHeader from './PageHeader';
@@ -7,13 +8,11 @@ import {
   ORG_PHONE_TEL,
   ORG_WHATSAPP_NUMBER,
 } from '../data/contactInfo';
-
-const IMPACT_FIGURES = {
-  trees: 120,
-  water: 2500,
-  beach: 80,
-  climate: 12,
-};
+import {
+  IMPACT_AMOUNT,
+  clampDonationAmount,
+  estimateImpact,
+} from '../data/impactCosts';
 
 function WhatsAppIcon() {
   return (
@@ -26,8 +25,29 @@ function WhatsAppIcon() {
   );
 }
 
-export default function DonatePortal({ t }) {
-  const whatsappHref = `https://wa.me/${ORG_WHATSAPP_NUMBER}?text=${encodeURIComponent(t.donate.whatsapp_message)}`;
+function formatNumber(value, lang) {
+  const locale = lang === 'ar' ? 'ar-MR' : lang === 'fr' ? 'fr-MR' : 'en-US';
+  return new Intl.NumberFormat(locale, { numberingSystem: 'latn', maximumFractionDigits: 0 }).format(value);
+}
+
+export default function DonatePortal({ t, lang }) {
+  const [amountInput, setAmountInput] = useState(String(IMPACT_AMOUNT.defaultMru));
+  const amount = clampDonationAmount(amountInput);
+  const impact = useMemo(() => estimateImpact(amount), [amount]);
+  const sliderValue = Math.min(amount, IMPACT_AMOUNT.sliderMaxMru);
+
+  const whatsappMessage = amount > 0
+    ? t.donate.whatsapp_message_amount.replace('{amount}', formatNumber(amount, lang))
+    : t.donate.whatsapp_message;
+  const whatsappHref = `https://wa.me/${ORG_WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
+
+  const setAmount = (next) => {
+    if (next === '') {
+      setAmountInput('');
+      return;
+    }
+    setAmountInput(String(clampDonationAmount(next)));
+  };
 
   return (
     <section id="donate" className="page-section">
@@ -70,26 +90,76 @@ export default function DonatePortal({ t }) {
               <Sparkles size={22} color="var(--forest-700)" />
               <h2>{t.donate.impact_calc}</h2>
             </div>
-            <div className="impact-list">
+
+            <div className="impact-controls">
+              <label className="form-label" htmlFor="donate-amount">{t.donate.amount_label}</label>
+              <div className="impact-amount-row">
+                <input
+                  id="donate-amount"
+                  className="form-control"
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  max={IMPACT_AMOUNT.inputMaxMru}
+                  step="1"
+                  value={amountInput}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+                <span className="impact-currency">MRU</span>
+              </div>
+
+              <label className="sr-only" htmlFor="donate-amount-slider">{t.donate.amount_slider}</label>
+              <input
+                id="donate-amount-slider"
+                className="impact-slider"
+                type="range"
+                min="0"
+                max={IMPACT_AMOUNT.sliderMaxMru}
+                step={IMPACT_AMOUNT.sliderStepMru}
+                value={sliderValue}
+                aria-valuemin={0}
+                aria-valuemax={IMPACT_AMOUNT.sliderMaxMru}
+                aria-valuenow={sliderValue}
+                aria-valuetext={`${formatNumber(sliderValue, lang)} MRU`}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+
+              <div className="impact-presets" role="group" aria-label={t.donate.presets_label}>
+                {IMPACT_AMOUNT.presetsMru.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={`impact-preset${amount === preset ? ' is-active' : ''}`}
+                    aria-pressed={amount === preset}
+                    onClick={() => setAmount(preset)}
+                  >
+                    {formatNumber(preset, lang)}
+                  </button>
+                ))}
+              </div>
+              <p className="impact-estimator-note">{t.donate.estimator_note}</p>
+            </div>
+
+            <div className="impact-list" aria-live="polite" aria-atomic="true">
               <div className="impact-row">
-                <div className="impact-num">{IMPACT_FIGURES.trees}</div>
+                <div className="impact-num">{formatNumber(impact.trees, lang)}</div>
                 <p>{t.donate.impact_trees}</p>
               </div>
               <div className="impact-row">
-                <div className="impact-num">{IMPACT_FIGURES.water.toLocaleString('en-US')}</div>
+                <div className="impact-num">{formatNumber(impact.water, lang)}</div>
                 <p>{t.donate.impact_water}</p>
               </div>
               <div className="impact-row">
-                <div className="impact-num">{IMPACT_FIGURES.beach}</div>
+                <div className="impact-num">{formatNumber(impact.beach, lang)}</div>
                 <p>{t.donate.impact_waste}</p>
               </div>
               <div className="impact-row">
-                <div className="impact-num">{IMPACT_FIGURES.climate}</div>
+                <div className="impact-num">{formatNumber(impact.climate, lang)}</div>
                 <p>{t.donate.impact_climate}</p>
               </div>
               <div className="impact-box">
                 <ShieldAlert size={22} style={{ color: 'var(--forest-700)', flexShrink: 0 }} />
-                <span>{t.donate.impact_note}</span>
+                <span>{amount > 0 ? t.donate.impact_note : t.donate.impact_empty}</span>
               </div>
             </div>
           </aside>

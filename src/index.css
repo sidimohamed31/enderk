@@ -1271,6 +1271,63 @@ select.form-control {
 }
 .donate-secondary-link:hover { color: var(--forest-600); }
 
+.impact-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.impact-amount-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.impact-amount-row .form-control { flex: 1; }
+.impact-currency {
+  font-weight: 800;
+  color: var(--forest-800);
+  min-width: 42px;
+}
+.impact-slider {
+  width: 100%;
+  accent-color: var(--forest-700);
+  min-height: 44px;
+}
+.impact-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.impact-preset {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+.impact-preset.is-active {
+  border-color: var(--forest-600);
+  background: var(--forest-50);
+  color: var(--forest-800);
+}
+.impact-estimator-note {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .impact-panel { padding: 28px; position: sticky; top: calc(var(--header-h) + 16px); }
 .impact-heading {
   display: flex;
@@ -1286,9 +1343,10 @@ select.form-control {
 }
 .impact-row { display: flex; gap: 14px; align-items: center; }
 .impact-num {
-  min-width: 64px;
-  height: 52px;
-  padding: 0 8px;
+  min-width: 72px;
+  min-height: 52px;
+  height: auto;
+  padding: 8px;
   border-radius: 14px;
   display: grid;
   place-items: center;
